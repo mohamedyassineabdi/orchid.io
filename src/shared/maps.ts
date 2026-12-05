@@ -1,4 +1,4 @@
-import type { BoardMap, Card, CityTile, Group, Tile } from "./types";
+import type { BoardMap, Card, CityTile, Group, Tile } from "./types.js";
 
 // Rent curve: base rent grows a bit faster than price; buildings multiply it.
 function round5(n: number) {

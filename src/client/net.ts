@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Action, GameState, ServerMessage } from "../shared/types";
+import type { Action, ApiRequest, ApiResponse, GameState } from "../shared/types";
 
 export type ConnStatus = "connecting" | "open" | "reconnecting";
 
@@ -28,16 +28,39 @@ export interface RoomConnection {
 
 let errorSeq = 1;
 
-/**
- * Where the game rooms live. By default the same site that serves the page (Cloudflare).
- * When the website is hosted elsewhere (e.g. Vercel), set VITE_GAME_SERVER at build time
- * to the room server's address, e.g. "https://orchid-io.example.workers.dev".
- */
-function serverBase(): string {
-  const configured = (import.meta.env.VITE_GAME_SERVER as string | undefined)?.trim();
-  if (configured) return configured.replace(/^http/, "ws").replace(/\/+$/, "");
-  const proto = location.protocol === "https:" ? "wss" : "ws";
-  return `${proto}://${location.host}`;
+/** How often the browser asks the server for news. */
+const POLL_MS = 1000;
+const HIDDEN_POLL_MS = 4000;
+
+class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
+async function callApi(body: ApiRequest): Promise<ApiResponse> {
+  let res: Response;
+  try {
+    res = await fetch("/api/room", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError("Can't reach the server.", 0);
+  }
+  let data: ApiResponse | null = null;
+  try {
+    data = await res.json();
+  } catch {
+    /* not JSON */
+  }
+  if (!res.ok || !data) throw new ApiError(data?.error ?? "Something went wrong.", res.status);
+  return data;
 }
 
 export function useRoom(roomId: string): RoomConnection {
@@ -46,7 +69,10 @@ export function useRoom(roomId: string): RoomConnection {
   const [status, setStatus] = useState<ConnStatus>("connecting");
   const [clockOffset, setClockOffset] = useState(0);
   const [errors, setErrors] = useState<{ id: number; text: string }[]>([]);
-  const wsRef = useRef<WebSocket | null>(null);
+  // Version of the state on screen, and the request that delivered it.
+  const version = useRef({ v: -1, req: 0 });
+  const reqSeq = useRef(0);
+  const pollNow = useRef<() => void>(() => {});
 
   const pushError = useCallback((text: string) => {
     const id = errorSeq++;
@@ -54,85 +80,81 @@ export function useRoom(roomId: string): RoomConnection {
     setTimeout(() => setErrors((e) => e.filter((x) => x.id !== id)), 4000);
   }, []);
 
-  useEffect(() => {
-    let closed = false;
-    let retry = 0;
-    let retryTimer: ReturnType<typeof setTimeout> | undefined;
-    let pingTimer: ReturnType<typeof setInterval> | undefined;
-
-    const connect = () => {
-      if (closed) return;
-      const ws = new WebSocket(`${serverBase()}/api/room/${roomId}/ws`);
-      wsRef.current = ws;
-      ws.onopen = () => {
-        retry = 0;
-        setStatus("open");
-        ws.send(JSON.stringify({ t: "hello", token: getToken() }));
-        clearInterval(pingTimer);
-        pingTimer = setInterval(() => {
-          if (ws.readyState === WebSocket.OPEN) ws.send('{"t":"ping"}');
-        }, 25_000);
-      };
-      ws.onmessage = (ev) => {
-        let msg: ServerMessage;
-        try {
-          msg = JSON.parse(ev.data);
-        } catch {
-          return;
-        }
-        if (msg.t === "state") {
-          setState(msg.state);
-          setYou(msg.you);
-          setClockOffset(msg.now - Date.now());
-        } else if (msg.t === "error") {
-          pushError(msg.message);
-        }
-      };
-      ws.onclose = () => {
-        clearInterval(pingTimer);
-        if (closed) return;
-        setStatus("reconnecting");
-        retry++;
-        retryTimer = setTimeout(connect, Math.min(5000, 400 * retry));
-      };
-      ws.onerror = () => ws.close();
-    };
-
-    connect();
-
-    // Phones often kill sockets in the background: reconnect right away when visible again.
-    const onVisible = () => {
-      if (document.visibilityState !== "visible") return;
-      const ws = wsRef.current;
-      if (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) {
-        clearTimeout(retryTimer);
-        connect();
+  /** Sends one request and shows its answer, unless a newer state is already on screen. */
+  const request = useCallback(
+    async (body: ApiRequest) => {
+      const req = ++reqSeq.current;
+      const sentAt = Date.now();
+      const res = await callApi(body);
+      setClockOffset(res.now - (sentAt + Date.now()) / 2);
+      setYou(res.you);
+      const cur = version.current;
+      // A lower version only wins if this request started after the current state arrived (room was reset).
+      if (res.state && (res.v > cur.v || (res.v < cur.v && req > cur.req))) {
+        version.current = { v: res.v, req };
+        setState(res.state);
       }
-    };
-    document.addEventListener("visibilitychange", onVisible);
-
-    return () => {
-      closed = true;
-      clearTimeout(retryTimer);
-      clearInterval(pingTimer);
-      document.removeEventListener("visibilitychange", onVisible);
-      wsRef.current?.close();
-    };
-  }, [roomId, pushError]);
-
-  const sendRaw = useCallback(
-    (obj: unknown) => {
-      const ws = wsRef.current;
-      if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
-      else pushError("Not connected. Reconnecting…");
+      return res;
     },
-    [pushError],
+    [],
   );
 
-  const send = useCallback((action: Action) => sendRaw({ t: "action", action }), [sendRaw]);
+  useEffect(() => {
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let inFlight = false;
+    let failures = 0;
+    version.current = { v: -1, req: 0 };
+
+    const schedule = (ms: number) => {
+      clearTimeout(timer);
+      if (!stopped) timer = setTimeout(poll, ms);
+    };
+
+    const poll = async () => {
+      if (stopped || inFlight) return;
+      inFlight = true;
+      try {
+        await request({ op: "poll", room: roomId, token: getToken(), v: version.current.v });
+        failures = 0;
+        setStatus("open");
+      } catch (e) {
+        failures++;
+        setStatus((s) => (s === "connecting" ? "connecting" : "reconnecting"));
+        if (failures === 1 || failures % 10 === 0) pushError(e instanceof Error ? e.message : "Connection problem.");
+      } finally {
+        inFlight = false;
+      }
+      const base = document.visibilityState === "visible" ? POLL_MS : HIDDEN_POLL_MS;
+      schedule(failures ? Math.min(5000, base * (failures + 1)) : base);
+    };
+    pollNow.current = () => {
+      if (!inFlight) schedule(0);
+    };
+
+    poll();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") pollNow.current();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [roomId, request, pushError]);
+
+  const post = useCallback(
+    (body: ApiRequest) => {
+      request(body).catch((e) => pushError(e instanceof Error ? e.message : "Something went wrong."));
+    },
+    [request, pushError],
+  );
+
+  const send = useCallback((action: Action) => post({ op: "action", room: roomId, token: getToken(), action }), [post, roomId]);
   const join = useCallback(
-    (name: string, color: string, emoji: string) => sendRaw({ t: "join", name, color, emoji, token: getToken() }),
-    [sendRaw],
+    (name: string, color: string, emoji: string) => post({ op: "join", room: roomId, token: getToken(), name, color, emoji }),
+    [post, roomId],
   );
 
   return { state, you, status, clockOffset, send, join, errors };

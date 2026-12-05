@@ -1,4 +1,4 @@
-import { getMap } from "./maps";
+import { getMap } from "./maps.js";
 import {
   DEFAULT_SETTINGS,
   MAX_PLAYERS_OPTIONS,
@@ -14,7 +14,7 @@ import {
   type Tile,
   type Trade,
   type TradeOffer,
-} from "./types";
+} from "./types.js";
 
 export class GameError extends Error {}
 

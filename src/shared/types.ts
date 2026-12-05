@@ -239,13 +239,20 @@ export type Action =
 
 // ---------- Wire protocol ----------
 
-export type ClientMessage =
-  | { t: "hello"; token: string }
-  | { t: "join"; name: string; color: string; emoji: string; token: string }
-  | { t: "action"; action: Action }
-  | { t: "ping" };
+// Browsers POST one of these to /api/room. `token` is the browser's secret seat key.
+export type ApiRequest = { room: string; token: string } & (
+  | { op: "poll"; v: number }
+  | { op: "join"; name: string; color: string; emoji: string }
+  | { op: "action"; action: Action }
+);
 
-export type ServerMessage =
-  | { t: "state"; state: GameState; you: string | null; now: number }
-  | { t: "error"; message: string }
-  | { t: "pong"; now: number };
+export interface ApiResponse {
+  you: string | null;
+  /** server clock, ms */
+  now: number;
+  /** room version: it goes up by one each time the game changes */
+  v: number;
+  /** left out of a poll when the browser already has version `v` */
+  state?: GameState;
+  error?: string;
+}

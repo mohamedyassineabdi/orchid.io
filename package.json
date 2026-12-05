@@ -7,26 +7,26 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "vercel deploy --prod",
     "test": "vitest run",
-    "typecheck": "tsc -b",
-    "cf-typegen": "wrangler types"
+    "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@upstash/redis": "^1.41.1",
     "country-flag-emoji-polyfill": "^0.1.10",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.72.0",
-    "@cloudflare/workers-types": "^5.20261202.1",
     "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "typescript": "^5.9.3",
     "vite": "^8.4.1",
-    "vitest": "^5.1.2",
-    "wrangler": "^4.171.0"
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }
