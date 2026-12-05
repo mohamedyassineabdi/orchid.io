@@ -104,7 +104,7 @@ export function Board({
             onClick={() => onTileClick(i)}
             title={tile.name}
           >
-            {owner && tile.type === "city" && (
+            {owner && (tile.type === "city" || tile.type === "airport" || tile.type === "utility") && (
               <span className="band" style={{ background: owner.color }}>
                 <Buildings level={prop?.level ?? 0} />
               </span>
