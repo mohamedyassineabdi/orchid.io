@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { GameState, Player } from "../shared/types";
-import { CORNER_RATIO, classes, mapOfState, money, tileCenter, tileGridPos, tileIcon } from "./util";
+import { CORNER_RATIO, classes, mapOfState, tileCenter, tileGridPos, tileIcon } from "./util";
 
 /** Animate tokens step by step when they walk, jump when they teleport. */
 function useDisplayedPositions(players: Player[], n: number): Record<string, number> {
@@ -110,10 +110,13 @@ export function Board({
               </span>
             )}
             <span className="tile-body">
-              {tile.type !== "city" && <span className="tile-icon">{tileIcon(map, tile)}</span>}
-              <span className="tile-name">{tile.type === "card" ? (tile.deck === "bloom" ? "Treasure" : "Surprise") : tile.name}</span>
-              {!isCorner && price !== null && !owner && <span className="tile-price">{money(price)}</span>}
-              {tile.type === "tax" && <span className="tile-price">{tile.percent ? `${tile.percent}%` : money(tile.amount ?? 0)}</span>}
+              {tile.type === "start" ? <><span className="start-label">START</span><span className="start-arrows">▶▶</span></> : <>
+                {tile.type === "jail" && <span className="jail-caption">Passing by</span>}
+                {tile.type === "jail" ? <span className="jail-bars" aria-hidden="true" /> : tile.type !== "city" && <span className="tile-icon">{tile.type === "go-to-jail" ? "☠" : tileIcon(map, tile)}</span>}
+                <span className="tile-name">{tile.type === "card" ? (tile.deck === "bloom" ? "Treasure" : "Surprise") : tile.type === "jail" ? "In Prison" : tile.type === "holiday" ? "Vacation" : tile.type === "go-to-jail" ? "Go to prison" : tile.name}</span>
+              </>}
+              {!isCorner && price !== null && !owner && <span className="tile-price">{price}$</span>}
+              {tile.type === "tax" && <span className="tile-price">{tile.percent ? `${tile.percent}%` : `${tile.amount ?? 0}$`}</span>}
             </span>
             {tile.type === "city" && <span className="city-flag" aria-hidden="true">{tileIcon(map, tile)}</span>}
             {owner && <span className="owner-mark" />}
@@ -195,7 +198,7 @@ export function Dice({ dice, rollId }: { dice: [number, number] | null; rollId: 
       {faces.map((f, i) => (
         <div key={i} className="die-scene">
           <div className="die-cube">
-            {([['front', f], ['right', DIE_SIDES[f][1]], ['top', DIE_SIDES[f][0]], ['back', 7 - f], ['left', 7 - DIE_SIDES[f][1]], ['bottom', 7 - DIE_SIDES[f][0]]] as const).map(([side, value]) => (
+            {([['top', f], ['front', DIE_SIDES[f][0]], ['right', DIE_SIDES[f][1]], ['bottom', 7 - f], ['back', 7 - DIE_SIDES[f][0]], ['left', 7 - DIE_SIDES[f][1]]] as const).map(([side, value]) => (
               <div key={side} className={`die-face die-face-${side}`}>
                 {Array.from({ length: 9 }, (_, k) => (
                   <span key={k} className={classes("pip", PIPS[value].includes(k) && "on")} />

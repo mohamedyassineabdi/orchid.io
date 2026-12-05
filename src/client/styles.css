@@ -541,3 +541,63 @@ body { background: var(--bg); }
 .panel-auction { gap: .35rem; }
 .panel-auction .btn-row { gap: .35rem; }
 .panel-auction .btn { padding: .4rem .65rem; }
+
+/* Reference board: labels and price badges follow each edge of the table. */
+.board { gap: 1px; background: #120f1b; }
+.tile { border-radius: 6px; background: linear-gradient(135deg, #35424e 0%, #302b49 50%, #393346 100%); }
+.tile.side-corner { background: #252345; }
+.tile.t-card { background: #282447; }
+.tile.t-airport, .tile.t-utility { background: linear-gradient(135deg, #466174, #2b415c); }
+.tile-body { position: relative; width: 100%; height: 100%; flex: none; padding: 0; gap: 0; }
+.tile-name { font-family: "Arial Narrow", "Roboto Condensed", var(--font); font-stretch: condensed; font-size: clamp(7px, 1.28cqw, 14px); font-weight: 700; line-height: 1.05; }
+.side-top .tile-name, .side-bottom .tile-name { position: absolute; left: 2px; right: 2px; }
+.side-top .tile-name { bottom: 25%; }
+.side-bottom .tile-name { top: 25%; }
+.tile-price { position: absolute; font-size: clamp(7px, 1.15cqw, 12px); font-weight: 700; line-height: 1; padding: .22em .36em; border-radius: 2px; background: #ffffff32; color: #f7f7fb; opacity: 1; }
+.side-top .tile-price { top: 8%; }
+.side-bottom .tile-price { bottom: 8%; }
+.side-left .tile-body, .side-right .tile-body { position: absolute; left: 50%; top: 50%; width: 62.5%; height: 160%; }
+.side-left .tile-body { transform: translate(-50%, -50%) rotate(90deg); }
+.side-right .tile-body { transform: translate(-50%, -50%) rotate(-90deg); }
+.side-left .tile-name, .side-right .tile-name { position: absolute; left: 2px; right: 2px; bottom: 25%; }
+.side-left .tile-price, .side-right .tile-price { top: 8%; }
+.city-flag { display: grid; place-items: center; width: 3.8cqw; height: 3.8cqw; min-width: 15px; min-height: 15px; max-width: 36px; max-height: 36px; border-radius: 50%; background: #27334b; font-size: clamp(12px, 3.4cqw, 32px); overflow: hidden; filter: drop-shadow(0 1px 2px #0008); }
+.side-top .band, .side-bottom .band { position: absolute; left: 0; right: 0; height: 34%; z-index: 1; }
+.side-top .band { top: 0; }
+.side-bottom .band { bottom: 0; }
+.side-left .band, .side-right .band { position: absolute; top: 0; bottom: 0; width: 34%; z-index: 1; }
+.side-left .band { left: 0; }
+.side-right .band { right: 0; }
+.owner-mark { display: none; }
+.tile:has(.owner-mark) .tile-body { background: transparent; }
+.tile-icon { font-size: clamp(16px, 3.8cqw, 39px); text-shadow: 0 0 8px #d6d3ef77; }
+.t-card .tile-name { color: #ff86b5; }
+.t-card:has(.tile-icon) .tile-icon { color: #ff8ab7; }
+.t-card .tile-body:has(.tile-icon) { justify-content: center; }
+.side-corner .tile-name { font-size: clamp(8px, 1.25cqw, 14px); }
+.start-label { color: #b1ef18; font-size: clamp(11px, 2.4cqw, 25px); font-weight: 1000; text-shadow: 0 0 8px #98f62d88; }
+.start-arrows { color: #a9e81b; font-size: clamp(12px, 2.8cqw, 30px); letter-spacing: -.2em; margin-right: .2em; line-height: 1; }
+.t-jail .tile-body { justify-content: flex-end; }
+.jail-caption { position: absolute; top: 8%; color: #bdb8d1; font-size: clamp(7px, 1cqw, 11px); }
+.jail-bars { width: 68%; height: 62%; background: repeating-linear-gradient(90deg, #b9ced3 0 4%, #657f8d 4% 9%, #3f6074 9% 13%); border: 2px solid #aabdc3; box-shadow: 0 0 9px #91c6e777; }
+.t-jail .tile-name { position: absolute; bottom: 4%; }
+.t-go-to-jail .tile-icon { color: white; font-size: clamp(25px, 5cqw, 48px); }
+.center-logo { display: none; }
+.center-panel { justify-content: flex-start; padding-top: 15%; gap: 2cqw; }
+.turn-label { font-size: max(.7rem, 1.3cqw); }
+.dice { gap: 4cqw; margin: 0 0 1cqw; }
+.die-scene { --die-size: clamp(40px, 10cqw, 96px); }
+.die-cube { transform: rotateX(-55deg) rotateY(0deg) rotateZ(-35deg); }
+.die-scene:nth-child(2) .die-cube { transform: rotateX(-55deg) rotateY(0deg) rotateZ(35deg); }
+@keyframes cube-roll { from { transform: rotateX(-415deg) rotateY(-360deg) rotateZ(-35deg); } to { transform: rotateX(-55deg) rotateY(0deg) rotateZ(-35deg); } }
+.dice.rolling .die-scene:nth-child(2) .die-cube { animation-name: cube-roll-second; }
+@keyframes cube-roll-second { from { transform: rotateX(-415deg) rotateY(360deg) rotateZ(35deg); } to { transform: rotateX(-55deg) rotateY(0deg) rotateZ(35deg); } }
+.center-actions .btn-primary { background: #1681ee; }
+.center-log { margin-top: 1cqw; line-height: 1.4; }
+.center-log div:not(:first-child) { opacity: .65; }
+@media (max-width: 560px) {
+  .board-10 .tile-name { display: block; font-size: 1.5cqw; }
+  .board-10 .tile-price { font-size: 1.5cqw; }
+  .center-panel { padding-top: 10%; gap: 1cqw; }
+  .center-log { display: none; }
+}
