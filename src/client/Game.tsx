@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { VOTEKICK_AFTER_MS } from "../shared/engine";
+import { AUCTION_START_MS, VOTEKICK_AFTER_MS } from "../shared/engine";
 import type { GameState, LogEntry, Trade } from "../shared/types";
 import { Board, Dice } from "./Board";
+import { Avatar } from "./AvatarPicker";
 import { navigate } from "./App";
 import { Logo, OrchidMark } from "./Logo";
 import { ShareBox } from "./Lobby";
@@ -9,7 +10,7 @@ import { useNow, type RoomConnection } from "./net";
 import { ChatPanel, LogPanel, PlayersPanel, PropertyChips, TradesPanel } from "./Panels";
 import { TileModal, TradeModal } from "./Modals";
 import { EndScreen } from "./EndScreen";
-import { classes, mapOfState, money } from "./util";
+import { classes, mapOfState, money, tileIcon } from "./util";
 
 function useIsMobile() {
   const q = "(max-width: 960px)";
@@ -37,39 +38,46 @@ function AuctionPanel({ state, conn }: { state: GameState; conn: RoomConnection 
   const tile = map.tiles[a.tile];
   const me = state.players.find((p) => p.id === conn.you && !p.bankrupt);
   const bidder = state.players.find((p) => p.id === a.bidderId);
+  const now = useNow(100);
+  const seconds = Math.max(0, Math.ceil((a.endsAt - (now + conn.clockOffset)) / 1000));
+  const progress = Math.max(0, Math.min(100, ((a.endsAt - (now + conn.clockOffset)) / AUCTION_START_MS) * 100));
+  const rows = tile.type === "city"
+    ? tile.rents.map((rent, i) => ({ label: ["with rent", "with one house", "with two houses", "with three houses", "with four houses", "with a hotel"][i], value: money(rent) }))
+    : tile.type === "airport"
+      ? map.airportRents.map((rent, i) => ({ label: `${i + 1} ${i === 0 ? "airport" : "airports"}`, value: money(rent) }))
+      : tile.type === "utility"
+        ? map.utilityMultipliers.map((multiple, i) => ({ label: `${i + 1} ${i === 0 ? "utility" : "utilities"}`, value: `${multiple} × dice` }))
+        : [];
   return (
-    <div className="panel-auction">
-      <div className="auction-heading"><span>AUCTION</span><Countdown until={a.endsAt} offset={conn.clockOffset} /></div>
-      <div className="auction-title">{tile.name}</div>
-      <div className="auction-price muted">List price {"price" in tile ? money(tile.price) : ""}</div>
-      <div className="auction-bid">
-        {a.bid > 0 ? (
-          <>
-            <span className="muted">Current bid</span>
-            <strong>{money(a.bid)}</strong> <span className="muted">by {bidder?.name}</span>
-          </>
-        ) : (
-          <><span className="muted">Current bid</span><strong>{money(0)}</strong><span className="muted">No bids yet</span></>
-        )}
-      </div>
-      {me && (
-        <div className="auction-steps">
-          {map.bidSteps.map((step) => {
-            const amount = a.bid + step;
-            return (
-              <button
-                key={step}
-                className="btn btn-primary"
-                disabled={amount > me.money || a.bidderId === me.id}
-                onClick={() => conn.send({ type: "bid", amount })}
-              >
-                +{money(step)}
-              </button>
-            );
-          })}
+    <div className="auction-view">
+      <div className="auction-view-heading">Auction</div>
+      <div className="auction-property-title"><span aria-hidden="true">{tileIcon(map, tile)}</span> {tile.name}</div>
+      <div className="auction-columns">
+        <div className="auction-controls">
+          <div className="auction-caption">Current bid</div>
+          <div className="auction-current">
+            {bidder ? <Avatar color={bidder.color} emoji={bidder.emoji} size={52} /> : <span className="auction-empty-avatar">?</span>}
+            <span>{money(a.bid)}</span>
+          </div>
+          <div className="auction-timer-label">Sold in {seconds}… <span aria-hidden="true">⚒</span></div>
+          <div className="auction-progress" role="progressbar" aria-label="Auction time remaining" aria-valuemin={0} aria-valuemax={10} aria-valuenow={Math.min(10, seconds)}><div style={{ width: `${progress}%` }} /></div>
+          <div className="auction-caption auction-bidding-label">{me ? "I'm bidding…" : "Bidding"}</div>
+          {me && <div className="auction-steps">
+            {map.bidSteps.map((step) => {
+              const amount = a.bid + step;
+              return <button key={step} className="btn btn-primary" disabled={amount > me.money || a.bidderId === me.id} onClick={() => conn.send({ type: "bid", amount })} aria-label={`Bid ${money(amount)}, increase by ${money(step)}`}><strong>{money(amount)}</strong><span>+{money(step)}</span></button>;
+            })}
+          </div>}
+          {bidder ? <div className="auction-latest"><Avatar color={bidder.color} emoji={bidder.emoji} size={18} /> <strong>{bidder.name}</strong> bids {money(a.bid)}</div> : <div className="auction-latest muted">No bids yet</div>}
+          {me && a.bidderId === me.id && <div className="auction-status">You are the highest bidder</div>}
         </div>
-      )}
-      {me && a.bidderId === me.id && <div className="auction-status">You are the highest bidder</div>}
+        <div className="auction-property-card">
+          <div className="auction-card-title">{tile.name}</div>
+          <div className="auction-card-labels"><span>when</span><span>get</span></div>
+          <div className="auction-rents">{rows.map((row) => <div key={row.label}><span>{row.label}</span><strong>{row.value}</strong></div>)}</div>
+          <div className="auction-card-footer"><div><span>Price</span><strong>{"price" in tile ? money(tile.price) : "—"}</strong></div>{tile.type === "city" && <><div><span aria-label="House">⌂</span><strong>{money(tile.housePrice)}</strong></div><div><span aria-label="Hotel">▦</span><strong>{money(tile.housePrice)}</strong></div></>}</div>
+        </div>
+      </div>
     </div>
   );
 }

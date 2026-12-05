@@ -601,3 +601,45 @@ body { background: var(--bg); }
   .center-panel { padding-top: 10%; gap: 1cqw; }
   .center-log { display: none; }
 }
+
+/* Auction occupies the board center, with the live bid beside the property card. */
+.center-panel.has-auction { padding: 0; gap: 0; justify-content: stretch; }
+.center-panel.has-auction .turn-label, .center-panel.has-auction .center-log { display: none; }
+.center-panel.has-auction .center-actions { width: 100%; height: 100%; display: block; }
+.auction-view { width: 100%; height: 100%; display: flex; flex-direction: column; color: #f4f1fa; padding: 2.5% 4% 3%; text-align: left; background: #13101d; }
+.auction-view-heading { text-align: center; color: #a79ac9; font-size: clamp(11px, 2cqw, 20px); font-weight: 700; }
+.auction-property-title { text-align: center; font-size: clamp(17px, 4cqw, 38px); line-height: 1.2; margin: 5% 0 6%; }
+.auction-property-title span { font-size: .8em; margin-right: .2em; }
+.auction-columns { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr .94fr; gap: 8%; }
+.auction-controls { min-width: 0; padding-top: 1%; }
+.auction-caption, .auction-timer-label { color: #a397c0; font-size: clamp(9px, 1.65cqw, 16px); font-weight: 600; }
+.auction-current { display: flex; align-items: center; gap: 1.5cqw; margin: 1cqw 0 2cqw; font-size: clamp(17px, 3.2cqw, 32px); }
+.auction-current .avatar, .auction-empty-avatar { width: clamp(28px, 6cqw, 56px) !important; height: clamp(28px, 6cqw, 56px) !important; font-size: clamp(15px, 3cqw, 28px) !important; }
+.auction-empty-avatar { display: grid; place-items: center; border-radius: 50%; color: #b8a8df; background: #3b3054; }
+.auction-timer-label { text-align: right; margin-bottom: .4cqw; }
+.auction-progress { height: clamp(7px, 2cqw, 20px); background: #2e2345; border-radius: 999px; overflow: hidden; }
+.auction-progress > div { height: 100%; background: #8058df; border-radius: inherit; box-shadow: 0 0 16px #a67bf9; transition: width .1s linear; }
+.auction-bidding-label { margin: 4cqw 0 1cqw; }
+.auction-view .auction-steps { gap: 1.8cqw; }
+.auction-view .auction-steps .btn { white-space: normal; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: .8cqw .2cqw; min-height: 7cqw; border: 0; border-radius: 4px; background: #7545db; color: #fff; font-size: clamp(10px, 2cqw, 20px); line-height: 1.05; }
+.auction-view .auction-steps .btn span { color: #d2bfff; }
+.auction-view .auction-steps .btn:disabled { background: #544276; opacity: .62; }
+.auction-latest { display: flex; justify-content: center; align-items: center; gap: .4em; margin-top: 3cqw; font-size: clamp(8px, 1.55cqw, 15px); flex-wrap: wrap; }
+.auction-view .auction-status { text-align: center; margin-top: .5cqw; font-size: clamp(8px, 1.2cqw, 12px); }
+.auction-property-card { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-radius: 8px; overflow: hidden; background: linear-gradient(#20284c 0%, #20284c 28%, #3e2249 72%, #373948 73%); padding: 2cqw 2.5cqw 0; }
+.auction-card-title { text-align: center; font-family: "Arial Narrow", var(--font); font-stretch: condensed; font-size: clamp(15px, 3cqw, 30px); font-weight: 800; }
+.auction-card-labels { display: flex; justify-content: space-between; margin: 2cqw 0 1cqw; color: #a89bc9; text-decoration: underline; text-underline-offset: .3em; font-size: clamp(9px, 1.65cqw, 16px); }
+.auction-rents { display: grid; gap: 1.5cqw; font-size: clamp(9px, 1.6cqw, 16px); }
+.auction-rents > div { display: flex; justify-content: space-between; gap: .5em; align-items: baseline; }
+.auction-rents strong { font-size: 1.18em; font-weight: 400; white-space: nowrap; }
+.auction-card-footer { margin-top: auto; display: flex; justify-content: space-around; gap: .4cqw; padding: 1.5cqw 0 2cqw; text-align: center; font-size: clamp(9px, 1.6cqw, 16px); }
+.auction-card-footer div { display: flex; flex-direction: column; }
+.auction-card-footer span { color: #dedde5; }
+.auction-card-footer strong { font-size: 1.15em; font-weight: 500; }
+@container (max-width: 480px) {
+  .auction-view { padding: 2% 3%; }
+  .auction-property-title { margin: 2% 0 3%; }
+  .auction-columns { gap: 4%; }
+  .auction-bidding-label { margin-top: 2cqw; }
+  .auction-rents { gap: .8cqw; }
+}
