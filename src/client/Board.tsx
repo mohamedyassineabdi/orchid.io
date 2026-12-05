@@ -43,12 +43,12 @@ function useDisplayedPositions(players: Player[], n: number): Record<string, num
 
 function Buildings({ level }: { level: number }) {
   if (level === 0) return null;
-  if (level === 5) return <span className="bld"><i className="hotel" /></span>;
   return (
-    <span className="bld">
-      {Array.from({ length: level }, (_, i) => (
-        <i key={i} className="house" />
-      ))}
+    <span className="bld" aria-label={level === 5 ? "Hotel" : `${level} ${level === 1 ? "house" : "houses"}`}>
+      <svg className="building-icon" viewBox="0 0 24 24" aria-hidden="true">
+        {level === 5 ? <path fill="currentColor" d="M4 21V5h3V2h10v3h3v11h-6v-4h-4v4H4Zm4-14v3h2V7H8Zm4 0v3h2V7h-2Zm-4 5v3h2v-3H8Zm4 0v3h2v-3h-2Zm4 0v3h2v-3h-2Z" /> : <path fill="currentColor" d="M2 11.2 12 3l10 8.2-1.7 2.1-1.1-.9V21h-5.1v-5.7H9.9V21H4.8v-8.6l-1.1.9L2 11.2Z" />}
+      </svg>
+      {level > 1 && level < 5 && <span className="building-count">×{level}</span>}
     </span>
   );
 }
