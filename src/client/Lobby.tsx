@@ -8,6 +8,8 @@ import { Logo } from "./Logo";
 import type { RoomConnection } from "./net";
 import { classes, loadProfile, money, saveProfile, type Profile } from "./util";
 import { MiniBoard } from "./MiniBoard";
+import { Board, Dice } from "./Board";
+import { ChatPanel } from "./Panels";
 
 export const RULES: { key: keyof Settings; name: string; desc: string }[] = [
   { key: "doubleRentOnFullSet", name: "Double rent on full sets", desc: "Owning every city of a country doubles their base rent." },
@@ -122,6 +124,10 @@ export default function Lobby({ roomId, conn, state }: { roomId: string; conn: R
       </header>
 
       <div className="lobby-grid">
+        <aside className="lobby-chat"><div className="card lobby-share"><h3>Share this game</h3><ShareBox roomId={roomId} /></div><ChatPanel state={state} conn={conn} /></aside>
+        <main className="lobby-board board-wrap">
+          <Board state={state} you={you} onTileClick={() => {}} center={seated ? <div className="lobby-board-center"><Dice dice={null} rollId={0} />{isHost ? <button className="btn btn-primary btn-lg" disabled={state.players.length < 2} onClick={() => send({ type: "start" })}>{state.players.length < 2 ? "Waiting for players…" : "Start game"}</button> : <p>Waiting for the host to start the game…</p>}</div> : <JoinCard conn={conn} full={full} />} />
+        </main>
         <div className="lobby-col">
           <div className="card">
             <div className="row-between">
@@ -166,7 +172,7 @@ export default function Lobby({ roomId, conn, state }: { roomId: string; conn: R
             ) : null}
           </div>
 
-          {seated ? <EditMe conn={conn} state={state} you={you!} /> : <JoinCard conn={conn} full={full} />}
+          {seated && <EditMe conn={conn} state={state} you={you!} />}
         </div>
 
         <div className="lobby-col">

@@ -61,7 +61,7 @@ export function tileIcon(map: BoardMap, tile: Tile): string {
     case "utility":
       return tile.icon;
     case "start":
-      return "🏁";
+      return "⏩";
     case "jail":
       return "🔒";
     case "holiday":
@@ -69,7 +69,7 @@ export function tileIcon(map: BoardMap, tile: Tile): string {
     case "go-to-jail":
       return "👮";
     case "card":
-      return tile.deck === "fortune" ? "🔮" : "🌸";
+      return tile.deck === "fortune" ? "❔" : "🧰";
     case "tax":
       return tile.refund ? "💸" : "🧾";
   }
@@ -78,14 +78,14 @@ export function tileIcon(map: BoardMap, tile: Tile): string {
 /** Grid placement of tile `i` on a board with `n` tiles (n divisible by 4). 1-based rows/cols. */
 export function tileGridPos(i: number, n: number): { row: number; col: number; side: "bottom" | "left" | "top" | "right" | "corner" } {
   const s = n / 4;
-  if (i === 0) return { row: s + 1, col: s + 1, side: "corner" };
-  if (i < s) return { row: s + 1, col: s + 1 - i, side: "bottom" };
-  if (i === s) return { row: s + 1, col: 1, side: "corner" };
-  if (i < 2 * s) return { row: s + 1 - (i - s), col: 1, side: "left" };
-  if (i === 2 * s) return { row: 1, col: 1, side: "corner" };
-  if (i < 3 * s) return { row: 1, col: 1 + (i - 2 * s), side: "top" };
-  if (i === 3 * s) return { row: 1, col: s + 1, side: "corner" };
-  return { row: 1 + (i - 3 * s), col: s + 1, side: "right" };
+  if (i === 0) return { row: 1, col: 1, side: "corner" };
+  if (i < s) return { row: 1, col: i + 1, side: "top" };
+  if (i === s) return { row: 1, col: s + 1, side: "corner" };
+  if (i < 2 * s) return { row: 1 + (i - s), col: s + 1, side: "right" };
+  if (i === 2 * s) return { row: s + 1, col: s + 1, side: "corner" };
+  if (i < 3 * s) return { row: s + 1, col: s + 1 - (i - 2 * s), side: "bottom" };
+  if (i === 3 * s) return { row: s + 1, col: 1, side: "corner" };
+  return { row: s + 1 - (i - 3 * s), col: 1, side: "left" };
 }
 
 export const CORNER_RATIO = 1.6;

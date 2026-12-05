@@ -6,7 +6,7 @@ import { navigate } from "./App";
 import { Logo, OrchidMark } from "./Logo";
 import { ShareBox } from "./Lobby";
 import { useNow, type RoomConnection } from "./net";
-import { ChatPanel, LogPanel, PlayersPanel, TradesPanel } from "./Panels";
+import { ChatPanel, LogPanel, PlayersPanel, PropertyChips, TradesPanel } from "./Panels";
 import { TileModal, TradeModal } from "./Modals";
 import { EndScreen } from "./EndScreen";
 import { classes, mapOfState, money } from "./util";
@@ -204,7 +204,7 @@ function CenterPanel({ state, conn }: { state: GameState; conn: RoomConnection }
       )}
       <Dice dice={t.dice} rollId={t.rollId} />
       <div className="center-actions">{actions}</div>
-      {lastLog && <div className="last-log">{lastLog.text}</div>}
+      {lastLog && <div className="center-log">{state.log.slice(-6).reverse().map((entry) => <div key={entry.id}>{entry.text}</div>)}</div>}
       <CardPopup log={state.log} />
     </div>
   );
@@ -278,7 +278,7 @@ export default function Game({ roomId, conn, state }: { roomId: string; conn: Ro
           <aside className="side side-right">
             {players}
             {trades}
-            {log}
+            {me && <section className="card panel my-properties"><h3>My properties</h3><PropertyChips state={state} playerId={me.id} onTile={setTile} /></section>}
           </aside>
         </div>
       )}

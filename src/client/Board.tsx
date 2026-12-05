@@ -110,11 +110,12 @@ export function Board({
               </span>
             )}
             <span className="tile-body">
-              <span className="tile-icon">{tileIcon(map, tile)}</span>
-              <span className="tile-name">{tile.name}</span>
+              {tile.type !== "city" && <span className="tile-icon">{tileIcon(map, tile)}</span>}
+              <span className="tile-name">{tile.type === "card" ? (tile.deck === "bloom" ? "Treasure" : "Surprise") : tile.name}</span>
               {!isCorner && price !== null && !owner && <span className="tile-price">{money(price)}</span>}
               {tile.type === "tax" && <span className="tile-price">{tile.percent ? `${tile.percent}%` : money(tile.amount ?? 0)}</span>}
             </span>
+            {tile.type === "city" && <span className="city-flag" aria-hidden="true">{tileIcon(map, tile)}</span>}
             {owner && <span className="owner-mark" />}
             {prop?.mortgaged && <span className="mortgage-mark">M</span>}
           </button>
