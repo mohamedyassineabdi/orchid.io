@@ -21,18 +21,14 @@ export default function Home() {
 
   return (
     <div className="home">
-      <header className="home-header">
-        <Logo size={40} />
-      </header>
       <main className="home-main">
         <section className="hero">
-          <h1>
-            Buy cities. Build hotels. <span className="grad">Bankrupt your friends.</span>
-          </h1>
-          <p className="muted">A free online property-trading board game. No sign-up, no download. Create a room and send the link.</p>
+          <Logo size={72} />
+          <h1>Rule the economy</h1>
+          <p className="muted">Play the property trading game with your friends.</p>
           <div className="hero-actions">
             <button className="btn btn-primary btn-lg" onClick={() => navigate(`/room/${newRoomId()}`)}>
-              Create a room
+              Create a private game
             </button>
             <form className="join-form" onSubmit={join}>
               <input

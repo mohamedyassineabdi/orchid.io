@@ -270,13 +270,13 @@ export default function Game({ roomId, conn, state }: { roomId: string; conn: Ro
       ) : (
         <div className="desktop-layout">
           <aside className="side side-left">
-            {players}
-            {trades}
+            {chat}
           </aside>
           <main className="board-wrap">{board}</main>
           <aside className="side side-right">
+            {players}
+            {trades}
             {log}
-            {chat}
           </aside>
         </div>
       )}
