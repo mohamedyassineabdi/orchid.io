@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { GameState, Player } from "../shared/types";
-import { CORNER_RATIO, classes, mapOfState, money, tileCenter, tileColor, tileGridPos, tileIcon } from "./util";
+import { CORNER_RATIO, classes, mapOfState, money, tileCenter, tileGridPos, tileIcon } from "./util";
 
 /** Animate tokens step by step when they walk, jump when they teleport. */
 function useDisplayedPositions(players: Player[], n: number): Record<string, number> {
@@ -87,7 +87,6 @@ export function Board({
         const { row, col, side } = tileGridPos(i, n);
         const prop = state.props[i];
         const owner = prop?.ownerId ? state.players.find((p) => p.id === prop.ownerId) : null;
-        const color = tileColor(map, tile);
         const isCorner = side === "corner";
         const price = "price" in tile ? tile.price : null;
         return (
@@ -105,8 +104,8 @@ export function Board({
             onClick={() => onTileClick(i)}
             title={tile.name}
           >
-            {color && (
-              <span className="band" style={{ background: color }}>
+            {owner && tile.type === "city" && (
+              <span className="band" style={{ background: owner.color }}>
                 <Buildings level={prop?.level ?? 0} />
               </span>
             )}
@@ -161,6 +160,9 @@ const PIPS: Record<number, number[]> = {
   5: [0, 2, 4, 6, 8],
   6: [0, 2, 3, 5, 6, 8],
 };
+const DIE_SIDES: Record<number, [number, number]> = {
+  1: [2, 3], 2: [6, 3], 3: [2, 6], 4: [2, 1], 5: [1, 3], 6: [2, 4],
+};
 
 export function Dice({ dice, rollId }: { dice: [number, number] | null; rollId: number }) {
   const [rolling, setRolling] = useState(false);
@@ -188,12 +190,18 @@ export function Dice({ dice, rollId }: { dice: [number, number] | null; rollId: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rollId]);
   return (
-    <div className={classes("dice", rolling && "rolling")}>
+    <div className={classes("dice", rolling && "rolling")} role="img" aria-label={`Dice: ${faces[0]} and ${faces[1]}`}>
       {faces.map((f, i) => (
-        <div key={i} className="die">
-          {Array.from({ length: 9 }, (_, k) => (
-            <span key={k} className={classes("pip", PIPS[f].includes(k) && "on")} />
-          ))}
+        <div key={i} className="die-scene">
+          <div className="die-cube">
+            {([['front', f], ['right', DIE_SIDES[f][1]], ['top', DIE_SIDES[f][0]], ['back', 7 - f], ['left', 7 - DIE_SIDES[f][1]], ['bottom', 7 - DIE_SIDES[f][0]]] as const).map(([side, value]) => (
+              <div key={side} className={`die-face die-face-${side}`}>
+                {Array.from({ length: 9 }, (_, k) => (
+                  <span key={k} className={classes("pip", PIPS[value].includes(k) && "on")} />
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       ))}
     </div>

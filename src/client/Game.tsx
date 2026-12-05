@@ -39,20 +39,21 @@ function AuctionPanel({ state, conn }: { state: GameState; conn: RoomConnection 
   const bidder = state.players.find((p) => p.id === a.bidderId);
   return (
     <div className="panel-auction">
-      <div className="auction-title">
-        🔨 {tile.name} <Countdown until={a.endsAt} offset={conn.clockOffset} />
-      </div>
+      <div className="auction-heading"><span>AUCTION</span><Countdown until={a.endsAt} offset={conn.clockOffset} /></div>
+      <div className="auction-title">{tile.name}</div>
+      <div className="auction-price muted">List price {"price" in tile ? money(tile.price) : ""}</div>
       <div className="auction-bid">
         {a.bid > 0 ? (
           <>
+            <span className="muted">Current bid</span>
             <strong>{money(a.bid)}</strong> <span className="muted">by {bidder?.name}</span>
           </>
         ) : (
-          <span className="muted">No bids yet · list price {"price" in tile ? money(tile.price) : ""}</span>
+          <><span className="muted">Current bid</span><strong>{money(0)}</strong><span className="muted">No bids yet</span></>
         )}
       </div>
       {me && (
-        <div className="btn-row">
+        <div className="auction-steps">
           {map.bidSteps.map((step) => {
             const amount = a.bid + step;
             return (
@@ -68,6 +69,7 @@ function AuctionPanel({ state, conn }: { state: GameState; conn: RoomConnection 
           })}
         </div>
       )}
+      {me && a.bidderId === me.id && <div className="auction-status">You are the highest bidder</div>}
     </div>
   );
 }

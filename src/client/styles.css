@@ -455,8 +455,37 @@ body { background: var(--bg); }
 .hero p { margin: .6rem auto 1.5rem; font-size: .9rem; }
 .hero-actions > .btn { min-width: 250px; }
 .how, .maps-preview { margin-bottom: 1rem; }
+
+/* A die is a cube: the front shows the server result, with two visible sides. */
+.dice { gap: 3.5cqw; padding: 2cqw; perspective: 500px; }
+.die-scene { --die-size: clamp(38px, 7cqw, 68px); width: var(--die-size); height: var(--die-size); perspective: 400px; }
+.die-cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(-22deg) rotateY(-28deg) rotateZ(-6deg); }
+.die-scene:nth-child(2) .die-cube { transform: rotateX(-22deg) rotateY(-28deg) rotateZ(7deg); }
+.die-face { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 12%; border-radius: 16%; background: #fff; border: 1px solid #dedde2; backface-visibility: hidden; }
+.die-face-front { transform: translateZ(calc(var(--die-size) / 2)); background: linear-gradient(135deg, #fff, #eeeef0); }
+.die-face-back { transform: rotateY(180deg) translateZ(calc(var(--die-size) / 2)); }
+.die-face-right { transform: rotateY(90deg) translateZ(calc(var(--die-size) / 2)); background: #bcbcc3; }
+.die-face-left { transform: rotateY(-90deg) translateZ(calc(var(--die-size) / 2)); background: #c9c9cf; }
+.die-face-top { transform: rotateX(90deg) translateZ(calc(var(--die-size) / 2)); background: #fdfdfd; }
+.die-face-bottom { transform: rotateX(-90deg) translateZ(calc(var(--die-size) / 2)); background: #aaaab2; }
+.die-face .pip { margin: 17%; }
+.die-face .pip.on { background: #1a1920; box-shadow: inset 0 1px 2px #0009; }
+.dice.rolling .die-cube { animation: cube-roll .42s ease-out; }
+.dice.rolling .die-scene:nth-child(2) .die-cube { animation-delay: .04s; }
+@keyframes cube-roll { from { transform: rotateX(-382deg) rotateY(-388deg) rotateZ(-6deg); } to { transform: rotateX(-22deg) rotateY(-28deg) rotateZ(-6deg); } }
+
+.panel-auction { width: min(300px, 52cqw); max-width: 100%; gap: .35rem; padding: 1rem; background: #28203d; border: 1px solid #51416e; border-radius: 6px; }
+.auction-heading { display: flex; width: 100%; justify-content: space-between; align-items: center; color: #b8a6da; font-size: .7rem; font-weight: 800; letter-spacing: .1em; }
+.auction-heading .countdown { letter-spacing: 0; font-size: .9rem; }
+.auction-title { color: #fff; font-size: max(1rem, 2.1cqw); }
+.auction-price { font-size: .75rem; }
+.auction-bid { display: flex; flex-direction: column; align-items: center; font-size: .8rem; line-height: 1.35; margin: .25rem 0; }
+.auction-bid strong { font-size: 1.5rem; color: #fff; }
+.auction-steps { display: flex; width: 100%; gap: .3rem; justify-content: center; }
+.auction-steps .btn { flex: 1; min-width: 0; padding: .55rem .2rem; font-size: .85rem; }
+.auction-status { font-size: .75rem; color: #bde4ca; }
 @media (prefers-reduced-motion: reduce) {
-  .dice.rolling .die, .token-current, .pulse { animation: none; }
+  .dice.rolling .die, .dice.rolling .die-cube, .token-current, .pulse { animation: none; }
   .token { transition: none; }
 }
 .home-footer a { color: var(--accent); }
